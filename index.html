@@ -8,46 +8,102 @@
 body { background: #000; color: #eee; font: 18px/1.6 sans-serif; margin: 0; }
 section { max-width: 640px; margin: 0 auto; padding: 60px 20px; }
 a { color: #ffb454; }
+
+/* full screen scenes with pictures */
+section { max-width: none; margin: 0; padding: 0; }
+.scene { position: relative; min-height: 260vh; }
+.pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; }
+.content { position: relative; max-width: 660px; }
+.stage { position: relative; width: 34vh; height: 34vh; margin: auto; }
+.sun { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; }
+.fate { display: block; width: 100%; height: 30vh; object-fit: contain; }
+.credit { position: absolute; bottom: 10px; right: 14px; font-size: 12px; }
 </style>
 </head>
 <body>
-<section id="birth">
+<section class="scene" id="birth">
+  <div class="pin">
+    <img class="bg" data-img="pillars" alt="The Pillars of Creation">
     <div class="content">
       <h1>Death of a Star</h1>
       <p>Every star you see in the night sky will eventually die.</p>
-      <p>Stars are born inside huge, cold clouds of gas and dust. Gravity pulls a dense clump together, and as it shrinks its core heats up. Once the core is hot enough to fuse hydrogen into helium, a star switches on.</p>
+      <p class="slot">Stars are born inside huge, cold clouds of gas and dust. Gravity pulls a dense clump together, and as it shrinks its core heats up. Once the core is hot enough to fuse hydrogen into helium, a star switches on.</p>
     </div>
+    <span class="credit">Images: NASA</span>
+  </div>
 </section>
 
-<section id="balance">
+<section class="scene" id="balance">
+  <div class="pin">
+    <img class="bg" data-img="neutron" alt="" style="opacity:.22">
     <div class="content">
       <h2>The balancing act</h2>
-      <p>A star is a tug of war. Gravity squeezes it inward, while the heat from fusion pushes outward. As long as the two match, the star holds its shape. Our Sun has been doing this for about 4.6 billion years.</p>
+      <p class="slot">A star is a tug of war. Gravity squeezes it inward, while the heat from fusion pushes outward. As long as the two match, the star holds its shape. Our Sun has been doing this for about 4.6 billion years.</p>
+      <div class="stage"><img class="sun" id="balanceSun" data-img="sun" alt="The Sun"></div>
     </div>
+  </div>
 </section>
 
-<section id="giant">
+<section class="scene" id="giant">
+  <div class="pin">
+    <img class="bg" data-img="pillars" alt="" style="opacity:.22">
     <div class="content">
       <h2>The star begins to change</h2>
-      <p>Eventually the core runs short of hydrogen. The core shrinks and gets hotter, and the outer layers swell and cool to a reddish glow. In about 5 billion years the Sun will do this, probably swallowing Mercury and Venus.</p>
+      <p class="slot">Eventually the core runs short of hydrogen. The core shrinks and gets hotter, and the outer layers swell and cool to a reddish glow. In about 5 billion years the Sun will do this, probably swallowing Mercury and Venus.</p>
+      <div class="stage">
+        <img class="sun" id="giantSun" data-img="sun" alt="The star at this life stage">
+        <img class="sun" id="refSun" data-img="sun" alt="Today's Sun for scale" style="left:8%">
+      </div>
     </div>
+  </div>
 </section>
 
-<section id="endings">
+<section class="scene" id="endings">
+  <div class="pin">
+    <img class="bg" data-img="dwarf" alt="" style="opacity:.22">
     <div class="content">
       <h2>Three possible endings</h2>
-      <p>Mass decides how a star dies. Smaller stars puff off their outer layers and leave a white dwarf. Heavy stars collapse and explode, leaving a neutron star. Some of the heaviest leave a black hole.</p>
+      <p class="slot">Mass decides how a star dies. Smaller stars puff off their outer layers and leave a white dwarf. Heavy stars collapse and explode, leaving a neutron star. Some of the heaviest leave a black hole.</p>
     </div>
+  </div>
 </section>
 
-<section id="stardust">
+<section class="scene" id="stardust">
+  <div class="pin">
+    <img class="bg" data-img="casa" alt="Cassiopeia A supernova remnant">
     <div class="content">
       <h2>You are made of stars</h2>
-      <p>The carbon in your cells, the oxygen you breathe and the iron in your blood were made by stars. When stars shed their layers or explode, those elements drift into space, where they can end up in new stars, planets and people.</p>
+      <p class="slot">The carbon in your cells, the oxygen you breathe and the iron in your blood were made by stars. When stars shed their layers or explode, those elements drift into space, where they can end up in new stars, planets and people.</p>
     </div>
+    <span class="credit">Cassiopeia A, NASA</span>
+  </div>
 </section>
 <footer>
   <p>Made by Ved Tripathi</p>
 </footer>
+
+<script>
+// Swap any picture by changing its NASA ID (from images.nasa.gov)
+const IDS = {
+  pillars: 'GSFC_20171208_Archive_e000842',
+  sun:     'GSFC_20171208_Archive_e002035',
+  dwarf:   'PIA18164',
+  neutron: 'PIA03606',
+  hole:    'PIA23122',
+  casa:    'PIA03519'
+};
+
+// Try the large file first, then smaller or original ones
+function setImage(img, key) {
+  const sizes = ['large', 'medium', 'orig'];
+  let i = 0;
+  const id = IDS[key];
+  const url = () => `https://images-assets.nasa.gov/image/${id}/${id}~${sizes[i]}.jpg`;
+  img.onerror = () => { if (++i < sizes.length) img.src = url(); };
+  img.src = url();
+}
+document.querySelectorAll('[data-img]').forEach(el => setImage(el, el.dataset.img));
+</script>
 </body>
 </html>
