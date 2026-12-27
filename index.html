@@ -35,11 +35,30 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
 #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 #dying { width: 70vmin; height: 70vmin; }
 .word { position: relative; }
+
+/* sound, navigation, credits */
+#brand, #sound { position: fixed; top: 14px; z-index: 10; color: #fff; background: #000; }
+#brand { left: 16px; } #sound { right: 16px; }
+#dots { position: fixed; right: 12px; top: 50%; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
+#dots a { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+#dots a.on { background: #ffb454; }
+#gate { position: fixed; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+#gate.gone { display: none; }
+.sun { box-shadow: 0 0 calc(var(--beat, 0) * 60px) #e8743b; }
+#credits { text-align: center; padding: 120px 20px; }
 </style>
 </head>
 <body>
 <div id="progress"></div>
-
+<a id="brand" href="#credits">by Ved Tripathi</a>
+<button id="sound">Play music</button>
+<audio id="music" loop></audio>
+<nav id="dots" aria-label="Sections"></nav>
+<div id="gate">
+  <h2>Death of a Star</h2>
+  <button id="enter">Begin with sound</button>
+  <button id="quiet">Continue without sound</button>
+</div>
 <section class="scene" id="birth">
   <div class="pin">
     <img class="bg" data-img="pillars" alt="The Pillars of Creation">
@@ -50,7 +69,7 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
       <p class="slot">Stars are born inside huge, cold clouds of gas and dust. Gravity pulls a dense clump together, and as it shrinks its core heats up. Once the core is hot enough to fuse hydrogen into helium, a star switches on.</p>
       <p>Scroll &darr;</p>
     </div>
-    <span class="credit">Images: NASA</span>
+    <span class="credit">Images: ESA/Hubble, NASA</span>
   </div>
 </section>
 
@@ -126,18 +145,22 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
     <span class="credit">Cassiopeia A, NASA</span>
   </div>
 </section>
-<footer>
-  <p>Made by Ved Tripathi</p>
+<footer id="credits">
+  <h2>Made by Ved Tripathi</h2>
+  <p><a href="https://vednt.com" target="_blank" rel="noopener">vednt.com</a></p>
+  <button id="again">Watch another star die &uarr;</button>
+  <small>Images: NASA, ESA/Hubble, Event Horizon Telescope Collaboration.<br>
+  Music: "Interstellar" by leberch.</small>
 </footer>
 
 <script>
 // Swap any picture by changing its NASA ID (from images.nasa.gov)
 const IDS = {
-  pillars: 'GSFC_20171208_Archive_e000842',
-  sun:     'GSFC_20171208_Archive_e002035',
+  pillars: 'https://cdn.esahubble.org/archives/images/screen/heic1501a.jpg',
+  sun:     'https://commons.wikimedia.org/wiki/Special:FilePath/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg?width=1280',
   dwarf:   'PIA18164',
   neutron: 'PIA03606',
-  hole:    'PIA23122',
+  hole:    'https://cdn.eso.org/images/screen/eso1907a.jpg',
   casa:    'PIA03519'
 };
 
@@ -146,7 +169,7 @@ function setImage(img, key) {
   const sizes = ['large', 'medium', 'orig'];
   let i = 0;
   const id = IDS[key];
-  const url = () => `https://images-assets.nasa.gov/image/${id}/${id}~${sizes[i]}.jpg`;
+  const url = () => id.startsWith('http') ? id : `https://images-assets.nasa.gov/image/${id}/${id}~${sizes[i]}.jpg`;
   img.onerror = () => { if (++i < sizes.length) img.src = url(); };
   img.src = url();
 }
@@ -205,7 +228,7 @@ function updateMass() {
     note = 'Picture: Crab Nebula, which has a neutron star at its center.';
   } else {
     key = 'hole'; name = 'Black hole';
-    note = 'Picture: galaxy M87. Its central black hole is far bigger than one made by a single star.';
+    note = 'Picture: the black hole in galaxy M87, far bigger than one made by a single star.';
   }
   const img = $('fateImg');
   if (img.dataset.key !== key) { img.dataset.key = key; img.alt = name; setImage(img, key); }
@@ -272,6 +295,70 @@ new MutationObserver(() => {
   const img = $('fateImg');
   img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap');
 }).observe($('fateImg'), { attributes: true, attributeFilter: ['data-key'] });
+
+// Music, plus a glow that moves with it
+const music = $('music'), button = $('sound');
+music.src = 'music.mp3';
+let analyser, audio;
+
+function listen() {
+  // Browsers mute the analyser on files opened from disk, so the glow needs a web server
+  if (audio || location.protocol === 'file:') return;
+  audio = new AudioContext();
+  analyser = audio.createAnalyser();
+  analyser.fftSize = 256;
+  audio.createMediaElementSource(music).connect(analyser);
+  analyser.connect(audio.destination);
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  (function beat() {
+    analyser.getByteFrequencyData(data);
+    const level = data.slice(0, 24).reduce((sum, v) => sum + v, 0) / (24 * 255);
+    document.documentElement.style.setProperty('--beat', level.toFixed(3));
+    requestAnimationFrame(beat);
+  })();
+}
+async function play() {
+  listen();
+  await audio?.resume();
+  music.volume = 0;
+  await music.play();
+  button.textContent = 'Pause music';
+  const fade = setInterval(() => {
+    music.volume = Math.min(0.8, music.volume + 0.04);
+    if (music.volume >= 0.8) clearInterval(fade);
+  }, 120);
+}
+button.onclick = () => {
+  if (music.paused) play();
+  else { music.pause(); button.textContent = 'Play music'; }
+};
+$('enter').onclick = () => { $('gate').classList.add('gone'); play(); };
+$('quiet').onclick = () => $('gate').classList.add('gone');
+
+// Side dots that show where you are
+const parts = [...document.querySelectorAll('.scene')];
+parts.forEach(sec => {
+  const dot = document.createElement('a');
+  dot.href = '#' + sec.id;
+  dot.setAttribute('aria-label', sec.id);
+  $('dots').append(dot);
+});
+function markDot() {
+  parts.forEach((sec, i) => {
+    const box = sec.getBoundingClientRect();
+    $('dots').children[i].classList.toggle('on', box.top <= innerHeight / 2 && box.bottom > innerHeight / 2);
+  });
+}
+addEventListener('scroll', markDot, { passive: true });
+markDot();
+
+// The ending picture tilts toward the mouse
+addEventListener('pointermove', e => {
+  const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+  $('fateImg').style.transform = `perspective(700px) rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
+});
+
+$('again').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
 </script>
 </body>
 </html>
