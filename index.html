@@ -1,282 +1,277 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Death of a Star</title>
-  <style>
-    body {
-      background: #000;
-      color: #eee;
-      font: 18px/1.6 sans-serif;
-      margin: 0;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Death of a Star</title>
+<style>
+body { background: #000; color: #eee; font: 18px/1.6 sans-serif; margin: 0; }
+section { max-width: 640px; margin: 0 auto; padding: 60px 20px; }
+a { color: #ffb454; }
 
-    section {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 60px 20px;
-    }
+/* full screen scenes with pictures */
+section { max-width: none; margin: 0; padding: 0; }
+.scene { position: relative; min-height: 260vh; }
+.pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; }
+.content { position: relative; max-width: 660px; }
+.stage { position: relative; width: 34vh; height: 34vh; margin: auto; }
+.sun { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; }
+.fate { display: block; width: 100%; height: 30vh; object-fit: contain; }
+.credit { position: absolute; bottom: 10px; right: 14px; font-size: 12px; }
 
-    a {
-      color: #ffb454;
-    }
+/* controls */
+input[type=range], meter { width: 100%; }
 
-    /* full screen scenes with pictures */
-    section {
-      max-width: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .scene {
-      position: relative;
-      min-height: 260vh;
-    }
-
-    .pin {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: .4;
-    }
-
-    .content {
-      position: relative;
-      max-width: 660px;
-    }
-
-    .stage {
-      position: relative;
-      width: 34vh;
-      height: 34vh;
-      margin: auto;
-    }
-
-    .sun {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .fate {
-      display: block;
-      width: 100%;
-      height: 30vh;
-      object-fit: contain;
-    }
-
-    .credit {
-      position: absolute;
-      bottom: 10px;
-      right: 14px;
-      font-size: 12px;
-    }
-
-    /* controls */
-    input[type=range],
-    meter {
-      width: 100%;
-    }
-  </style>
+/* scroll effects */
+#progress { position: fixed; top: 0; left: 0; height: 3px; background: #ffb454; z-index: 9; }
+.content > * { opacity: 0; translate: 0 18px; transition: opacity .7s, translate .7s; }
+.content.in > * { opacity: 1; translate: 0 0; }
+h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
+@keyframes letter { from { opacity: 0; translate: 0 .3em; } }
+.fate.swap { animation: swap .6s; }
+@keyframes swap { from { opacity: 0; scale: .92; } }
+#boom { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: circle(0% at 50% 50%); }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#dying { width: 70vmin; height: 70vmin; }
+.word { position: relative; }
+</style>
 </head>
-
 <body>
-  <section class="scene" id="birth">
-    <div class="pin">
-      <img class="bg" data-img="pillars" alt="The Pillars of Creation">
-      <div class="content">
-        <h1>Death of a Star</h1>
-        <p>Every star you see in the night sky will eventually die.</p>
-        <p class="slot">Stars are born inside huge, cold clouds of gas and dust. Gravity pulls a dense clump together,
-          and as it shrinks its core heats up. Once the core is hot enough to fuse hydrogen into helium, a star switches
-          on.</p>
-      </div>
-      <span class="credit">Images: NASA</span>
-    </div>
-  </section>
+<div id="progress"></div>
 
-  <section class="scene" id="balance">
-    <div class="pin">
-      <img class="bg" data-img="neutron" alt="" style="opacity:.22">
-      <div class="content">
-        <h2>The balancing act</h2>
-        <p class="slot">A star is a tug of war. Gravity squeezes it inward, while the heat from fusion pushes outward.
-          As long as the two match, the star holds its shape. Our Sun has been doing this for about 4.6 billion years.
-        </p>
-        <div class="stage"><img class="sun" id="balanceSun" data-img="sun" alt="The Sun"></div>
-        <div class="panel">
-          <label>Outward pressure<input type="range" id="pressure" min="50" max="150" value="100"></label>
-          <div>Gravity<meter min="0" max="150" value="100"></meter></div>
-          <div>Pressure<meter id="pMeter" min="0" max="150" value="100"></meter></div>
-          <strong id="balanceMsg"></strong>
-        </div>
-      </div>
+<section class="scene" id="birth">
+  <div class="pin">
+    <img class="bg" data-img="pillars" alt="The Pillars of Creation">
+    <img class="sun" id="newStar" data-img="sun" alt="A star forming" style="width:40vmin;height:40vmin;mix-blend-mode:screen">
+    <div class="content">
+      <h1>Death of a Star</h1>
+      <p>Every star you see in the night sky will eventually die.</p>
+      <p class="slot">Stars are born inside huge, cold clouds of gas and dust. Gravity pulls a dense clump together, and as it shrinks its core heats up. Once the core is hot enough to fuse hydrogen into helium, a star switches on.</p>
+      <p>Scroll &darr;</p>
     </div>
-  </section>
+    <span class="credit">Images: NASA</span>
+  </div>
+</section>
 
-  <section class="scene" id="giant">
-    <div class="pin">
-      <img class="bg" data-img="pillars" alt="" style="opacity:.22">
-      <div class="content">
-        <h2>The star begins to change</h2>
-        <p class="slot">Eventually the core runs short of hydrogen. The core shrinks and gets hotter, and the outer
-          layers swell and cool to a reddish glow. In about 5 billion years the Sun will do this, probably swallowing
-          Mercury and Venus.</p>
-        <div class="stage">
-          <img class="sun" id="giantSun" data-img="sun" alt="The star at this life stage">
-          <img class="sun" id="refSun" data-img="sun" alt="Today's Sun for scale" style="left:8%">
-        </div>
-        <div class="panel">
-          <input type="range" id="life" min="0" max="100" value="0" aria-label="Life stage">
-          <strong id="lifeMsg"></strong>
-          <div style="font-size:13px">Left: today's Sun, to scale. Sun photo resized and tinted; sizes are approximate.
-          </div>
-        </div>
+<section class="scene" id="balance">
+  <div class="pin">
+    <img class="bg" data-img="neutron" alt="" style="opacity:.22">
+    <div class="content">
+      <h2>The balancing act</h2>
+      <p class="slot">A star is a tug of war. Gravity squeezes it inward, while the heat from fusion pushes outward. As long as the two match, the star holds its shape. Our Sun has been doing this for about 4.6 billion years.</p>
+      <div class="stage"><img class="sun" id="balanceSun" data-img="sun" alt="The Sun"></div>
+      <div class="panel">
+        <label>Outward pressure<input type="range" id="pressure" min="50" max="150" value="100"></label>
+        <div>Gravity<meter min="0" max="150" value="100"></meter></div>
+        <div>Pressure<meter id="pMeter" min="0" max="150" value="100"></meter></div>
+        <strong id="balanceMsg"></strong>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="scene" id="endings">
-    <div class="pin">
-      <img class="bg" data-img="dwarf" alt="" style="opacity:.22">
-      <div class="content">
-        <h2>Three possible endings</h2>
-        <p class="slot">Mass decides how a star dies. Smaller stars puff off their outer layers and leave a white dwarf.
-          Heavy stars collapse and explode, leaving a neutron star. Some of the heaviest leave a black hole.</p>
-        <img class="fate" id="fateImg" alt="">
-        <div class="panel">
-          <label>Starting mass: <strong id="massVal"></strong> &times; Sun
-            <input type="range" id="mass" min="0.5" max="40" step="0.5" value="1"></label>
-          <h3 id="fateName"></h3>
-          <div id="fateNote" style="font-size:14px"></div>
-        </div>
+<section class="scene" id="giant">
+  <div class="pin">
+    <img class="bg" data-img="pillars" alt="" style="opacity:.22">
+    <div class="content">
+      <h2>The star begins to change</h2>
+      <p class="slot">Eventually the core runs short of hydrogen. The core shrinks and gets hotter, and the outer layers swell and cool to a reddish glow. In about 5 billion years the Sun will do this, probably swallowing Mercury and Venus.</p>
+      <div class="stage">
+        <img class="sun" id="giantSun" data-img="sun" alt="The star at this life stage">
+        <img class="sun" id="refSun" data-img="sun" alt="Today's Sun for scale" style="left:8%">
+      </div>
+      <div class="panel">
+        <input type="range" id="life" min="0" max="100" value="0" aria-label="Life stage">
+        <strong id="lifeMsg"></strong>
+        <div style="font-size:13px">Left: today's Sun, to scale. Sun photo resized and tinted; sizes are approximate.</div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="scene" id="stardust">
-    <div class="pin">
-      <img class="bg" data-img="casa" alt="Cassiopeia A supernova remnant">
-      <div class="content">
-        <h2>You are made of stars</h2>
-        <p class="slot">The carbon in your cells, the oxygen you breathe and the iron in your blood were made by stars.
-          When stars shed their layers or explode, those elements drift into space, where they can end up in new stars,
-          planets and people.</p>
+<section class="scene" id="endings">
+  <div class="pin">
+    <img class="bg" data-img="dwarf" alt="" style="opacity:.22">
+    <div class="content">
+      <h2>Three possible endings</h2>
+      <p class="slot">Mass decides how a star dies. Smaller stars puff off their outer layers and leave a white dwarf. Heavy stars collapse and explode, leaving a neutron star. Some of the heaviest leave a black hole.</p>
+      <img class="fate" id="fateImg" alt="">
+      <div class="panel">
+        <label>Starting mass: <strong id="massVal"></strong> &times; Sun
+          <input type="range" id="mass" min="0.5" max="40" step="0.5" value="1"></label>
+        <h3 id="fateName"></h3>
+        <div id="fateNote" style="font-size:14px"></div>
       </div>
-      <span class="credit">Cassiopeia A, NASA</span>
     </div>
-  </section>
-  <footer>
-    <p>Made by Ved Tripathi</p>
-  </footer>
+  </div>
+</section>
 
-  <script>
-    // Swap any picture by changing its NASA ID (from images.nasa.gov)
-    const IDS = {
-      pillars: 'GSFC_20171208_Archive_e000842',
-      sun: 'GSFC_20171208_Archive_e002035',
-      dwarf: 'PIA18164',
-      neutron: 'PIA03606',
-      hole: 'PIA23122',
-      casa: 'PIA03519'
-    };
+<section class="scene" id="collapse">
+  <div class="pin">
+    <img class="sun" id="dying" data-img="sun" alt="A star collapsing">
+    <img id="boom" data-img="casa" alt="The remains of an exploded star">
+    <div id="flash"></div>
+    <h2 class="word" id="boomWord">Collapse</h2>
+  </div>
+</section>
 
-    // Try the large file first, then smaller or original ones
-    function setImage(img, key) {
-      const sizes = ['large', 'medium', 'orig'];
-      let i = 0;
-      const id = IDS[key];
-      const url = () => `https://images-assets.nasa.gov/image/${id}/${id}~${sizes[i]}.jpg`;
-      img.onerror = () => { if (++i < sizes.length) img.src = url(); };
-      img.src = url();
-    }
-    document.querySelectorAll('[data-img]').forEach(el => setImage(el, el.dataset.img));
+<section class="scene" id="stardust">
+  <div class="pin">
+    <img class="bg" data-img="casa" alt="Cassiopeia A supernova remnant">
+    <div class="content">
+      <h2>You are made of stars</h2>
+      <p class="slot">The carbon in your cells, the oxygen you breathe and the iron in your blood were made by stars. When stars shed their layers or explode, those elements drift into space, where they can end up in new stars, planets and people.</p>
+    </div>
+    <span class="credit">Cassiopeia A, NASA</span>
+  </div>
+</section>
+<footer>
+  <p>Made by Ved Tripathi</p>
+</footer>
 
-    const $ = id => document.getElementById(id);
-    const clamp = (n) => Math.min(1, Math.max(0, n));
+<script>
+// Swap any picture by changing its NASA ID (from images.nasa.gov)
+const IDS = {
+  pillars: 'GSFC_20171208_Archive_e000842',
+  sun:     'GSFC_20171208_Archive_e002035',
+  dwarf:   'PIA18164',
+  neutron: 'PIA03606',
+  hole:    'PIA23122',
+  casa:    'PIA03519'
+};
 
-    // 0 when a section reaches the top, 1 when you're about to leave it
-    function progressOf(section) {
-      const box = section.getBoundingClientRect();
-      return clamp(-box.top / (box.height - innerHeight));
-    }
+// Try the large file first, then smaller or original ones
+function setImage(img, key) {
+  const sizes = ['large', 'medium', 'orig'];
+  let i = 0;
+  const id = IDS[key];
+  const url = () => `https://images-assets.nasa.gov/image/${id}/${id}~${sizes[i]}.jpg`;
+  img.onerror = () => { if (++i < sizes.length) img.src = url(); };
+  img.src = url();
+}
+document.querySelectorAll('[data-img]').forEach(el => setImage(el, el.dataset.img));
 
-    // Gravity vs pressure
-    function updateBalance() {
-      const p = +$('pressure').value;
-      const size = 70 * (p / 100);
-      $('balanceSun').style.width = $('balanceSun').style.height = Math.min(size, 100) + '%';
-      $('pMeter').value = p;
-      $('balanceMsg').textContent =
-        p < 95 ? 'Gravity wins: the star shrinks' :
-          p > 105 ? 'Pressure wins: the star expands' : 'Balanced: the star is stable';
-    }
+const $ = id => document.getElementById(id);
+const clamp = (n) => Math.min(1, Math.max(0, n));
 
-    // Life stages: [slider position, diameter compared to today's Sun, name]
-    const STAGES = [[0, 1, 'Main sequence'], [35, 3, 'Subgiant'], [70, 100, 'Red giant'], [100, 200, 'Late red giant']];
-    function updateLife() {
-      const v = +$('life').value;
-      let i = 0;
-      while (i < STAGES.length - 2 && v > STAGES[i + 1][0]) i++;
-      const [a, sizeA] = STAGES[i];
-      const [b, sizeB] = STAGES[i + 1];
-      const ratio = sizeA + (sizeB - sizeA) * ((v - a) / (b - a));
-      const name = [...STAGES].reverse().find(s => v >= s[0])[2];
+// 0 when a section reaches the top, 1 when you're about to leave it
+function progressOf(section) {
+  const box = section.getBoundingClientRect();
+  return clamp(-box.top / (box.height - innerHeight));
+}
 
-      // The frame zooms out as the star grows, so both stay to scale
-      const frame = Math.max(ratio * 1.25, 4);
-      const giant = $('giantSun'), ref = $('refSun');
-      giant.style.width = giant.style.height = (ratio / frame * 100) + '%';
-      ref.style.width = ref.style.height = (1 / frame * 100) + '%';
-      giant.style.filter = `hue-rotate(${-25 * clamp(v / 70)}deg) saturate(${1 + clamp(v / 70)})`;
-      $('lifeMsg').textContent = `${name}: about ${Math.round(ratio)}x the Sun's width`;
-    }
+// Gravity vs pressure
+function updateBalance() {
+  const p = +$('pressure').value;
+  const size = 70 * (p / 100);
+  $('balanceSun').style.width = $('balanceSun').style.height = Math.min(size, 100) + '%';
+  $('pMeter').value = p;
+  $('balanceMsg').textContent =
+    p < 95 ? 'Gravity wins: the star shrinks' :
+    p > 105 ? 'Pressure wins: the star expands' : 'Balanced: the star is stable';
+}
 
-    // Mass picker (cut-offs are approximate)
-    function updateMass() {
-      const m = +$('mass').value;
-      $('massVal').textContent = m;
-      let key, name, note;
-      if (m < 8) {
-        key = 'dwarf'; name = 'White dwarf';
-        note = 'Picture: Helix Nebula, gas shed by a dying Sun-like star.';
-      } else if (m < 20) {
-        key = 'neutron'; name = 'Neutron star';
-        note = 'Picture: Crab Nebula, which has a neutron star at its center.';
-      } else {
-        key = 'hole'; name = 'Black hole';
-        note = 'Picture: galaxy M87. Its central black hole is far bigger than one made by a single star.';
-      }
-      const img = $('fateImg');
-      if (img.dataset.key !== key) { img.dataset.key = key; img.alt = name; setImage(img, key); }
-      $('fateName').textContent = name;
-      $('fateNote').textContent = note;
-    }
+// Life stages: [slider position, diameter compared to today's Sun, name]
+const STAGES = [[0, 1, 'Main sequence'], [35, 3, 'Subgiant'], [70, 100, 'Red giant'], [100, 200, 'Late red giant']];
+function updateLife() {
+  const v = +$('life').value;
+  let i = 0;
+  while (i < STAGES.length - 2 && v > STAGES[i + 1][0]) i++;
+  const [a, sizeA] = STAGES[i];
+  const [b, sizeB] = STAGES[i + 1];
+  const ratio = sizeA + (sizeB - sizeA) * ((v - a) / (b - a));
+  const name = [...STAGES].reverse().find(s => v >= s[0])[2];
 
-    $('pressure').oninput = updateBalance;
-    $('life').oninput = updateLife;
-    $('mass').oninput = updateMass;
-    updateBalance(); updateLife(); updateMass();
-  </script>
+  // The frame zooms out as the star grows, so both stay to scale
+  const frame = Math.max(ratio * 1.25, 4);
+  const giant = $('giantSun'), ref = $('refSun');
+  giant.style.width = giant.style.height = (ratio / frame * 100) + '%';
+  ref.style.width = ref.style.height = (1 / frame * 100) + '%';
+  giant.style.filter = `hue-rotate(${-25 * clamp(v / 70)}deg) saturate(${1 + clamp(v / 70)})`;
+  $('lifeMsg').textContent = `${name}: about ${Math.round(ratio)}x the Sun's width`;
+}
+
+// Mass picker (cut-offs are approximate)
+function updateMass() {
+  const m = +$('mass').value;
+  $('massVal').textContent = m;
+  let key, name, note;
+  if (m < 8) {
+    key = 'dwarf'; name = 'White dwarf';
+    note = 'Picture: Helix Nebula, gas shed by a dying Sun-like star.';
+  } else if (m < 20) {
+    key = 'neutron'; name = 'Neutron star';
+    note = 'Picture: Crab Nebula, which has a neutron star at its center.';
+  } else {
+    key = 'hole'; name = 'Black hole';
+    note = 'Picture: galaxy M87. Its central black hole is far bigger than one made by a single star.';
+  }
+  const img = $('fateImg');
+  if (img.dataset.key !== key) { img.dataset.key = key; img.alt = name; setImage(img, key); }
+  $('fateName').textContent = name;
+  $('fateNote').textContent = note;
+}
+
+// Scrolling drives the animations until you grab the slider yourself
+let lifeTouched = false;
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $('progress').style.width = (scrollY / max * 100) + '%';
+
+  const t = progressOf($('birth'));
+  $('newStar').style.opacity = t;
+  $('newStar').style.transform = `translate(-50%,-50%) scale(${0.1 + t * 1.6})`;
+  $('birth').querySelector('.bg').style.transform = `scale(${1 + t * 0.25})`;
+
+  if (!lifeTouched) { $('life').value = progressOf($('giant')) * 100; updateLife(); }
+  $('stardust').querySelector('.bg').style.opacity = 0.3 + progressOf($('stardust')) * 0.6;
+}
+
+$('pressure').oninput = updateBalance;
+$('life').oninput = () => { lifeTouched = true; updateLife(); };
+$('mass').oninput = updateMass;
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+updateBalance(); updateLife(); updateMass(); onScroll();
+
+// Effects
+document.querySelector('h1').innerHTML = [...'Death of a Star']
+  .map((c, i) => `<span style="animation-delay:${i * 0.07}s">${c}</span>`).join('');
+
+const seen = new IntersectionObserver(list => list.forEach(e =>
+  e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0.2 });
+document.querySelectorAll('.content').forEach(el => seen.observe(el));
+
+// Backgrounds drift with the mouse
+addEventListener('pointermove', e => {
+  const x = (e.clientX / innerWidth - 0.5) * -24, y = (e.clientY / innerHeight - 0.5) * -24;
+  document.querySelectorAll('.bg').forEach(bg => bg.style.translate = `${x}px ${y}px`);
+});
+
+// Scroll: the star shrinks and shakes, flashes, then blows apart
+function collapse() {
+  const t = progressOf($('collapse'));
+  const squeeze = clamp(t / 0.6), blast = clamp((t - 0.6) / 0.35);
+  const star = $('dying');
+  const size = 70 - 66 * squeeze ** 2;
+  const shake = blast ? 0 : squeeze ** 3 * 14;
+  star.style.width = star.style.height = size + 'vmin';
+  star.style.transform = `translate(calc(-50% + ${(Math.random() - 0.5) * shake}px), calc(-50% + ${(Math.random() - 0.5) * shake}px))`;
+  star.style.opacity = blast ? 0 : 1;
+  $('boom').style.clipPath = `circle(${blast * 80}% at 50% 50%)`;
+  $('boom').style.scale = 0.6 + blast * 0.55;
+  $('flash').style.opacity = t > 0.58 ? clamp(1 - Math.abs(t - 0.63) / 0.07) * 0.85 : 0;
+  $('boomWord').textContent = blast ? 'Supernova' : 'Collapse';
+}
+addEventListener('scroll', collapse, { passive: true });
+collapse();
+
+// New ending picture animates in
+new MutationObserver(() => {
+  const img = $('fateImg');
+  img.classList.remove('swap'); void img.offsetWidth; img.classList.add('swap');
+}).observe($('fateImg'), { attributes: true, attributeFilter: ['data-key'] });
+</script>
 </body>
-
 </html>
