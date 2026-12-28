@@ -4,52 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Death of a Star</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&family=Syne:wght@400;600&display=swap" rel="stylesheet">
 <style>
-body { background: #000; color: #eee; font: 18px/1.6 sans-serif; margin: 0; }
-section { max-width: 640px; margin: 0 auto; padding: 60px 20px; }
-a { color: #ffb454; }
+:root{--beat:0;--ink:#ece6da;--dim:#9d978b;--hot:#e8743b;--rule:#ece6da33;
+  --serif:'Newsreader',Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:#07060a;color:var(--ink);font:19px/1.55 var(--serif)}
+a{color:var(--ink);text-underline-offset:4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
 
-/* full screen scenes with pictures */
-section { max-width: none; margin: 0; padding: 0; }
-.scene { position: relative; min-height: 260vh; }
-.pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .4; }
-.content { position: relative; max-width: 660px; }
-.stage { position: relative; width: 34vh; height: 34vh; margin: auto; }
-.sun { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; }
-.fate { display: block; width: 100%; height: 30vh; object-fit: contain; }
-.credit { position: absolute; bottom: 10px; right: 14px; font-size: 12px; }
+/* scenes */
+.scene{position:relative;min-height:260vh}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 34px}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transition:translate .4s ease-out}
+.scene>.pin>.bg{animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{to{scale:1.12}}
+.content{position:relative;width:min(660px,100%);display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.content>*{opacity:0;translate:0 18px;transition:opacity .7s,translate .7s}
+.content.in>*{opacity:1;translate:0 0}
+.content.in>:nth-child(2){transition-delay:.1s}
+.content.in>:nth-child(3){transition-delay:.2s}
+.content.in>:nth-child(4){transition-delay:.3s}
+h1,h2,h3{font-weight:300;letter-spacing:-.015em;line-height:1.02}
+h1{font-size:min(6rem,12.5vw);white-space:nowrap;font-style:italic;text-shadow:0 3px 30px #000}
+h1 span{display:inline-block;white-space:pre;animation:letter .9s both}
+@keyframes letter{from{opacity:0;translate:0 .3em}}
+h2{font-size:clamp(2rem,5.5vw,3.4rem)}
+.slot{max-width:36em;font-size:clamp(.95rem,2.2vh,1.12rem);text-shadow:0 1px 8px #000,0 0 3px #000}
+.panel{width:100%;border-top:1px solid var(--rule);padding-top:10px;text-shadow:0 1px 6px #000}
 
 /* controls */
-input[type=range], meter { width: 100%; }
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:linear-gradient(var(--ink),var(--ink)) center/100% 1px no-repeat;cursor:ew-resize}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:26px;background:var(--hot);border:0}
+input[type=range]::-moz-range-thumb{width:8px;height:26px;background:var(--hot);border:0;border-radius:0}
+meter{-webkit-appearance:none;appearance:none;display:block;width:100%;height:4px;border:0;background:var(--rule)}
+meter::-webkit-meter-bar{height:4px;border:0;border-radius:0;background:var(--rule)}
+meter::-webkit-meter-optimum-value{background:var(--ink)}
+meter#pMeter::-webkit-meter-optimum-value{background:var(--hot)}
+meter::-moz-meter-bar{background:var(--ink)}
 
-/* scroll effects */
-#progress { position: fixed; top: 0; left: 0; height: 3px; background: #ffb454; z-index: 9; }
-.content > * { opacity: 0; translate: 0 18px; transition: opacity .7s, translate .7s; }
-.content.in > * { opacity: 1; translate: 0 0; }
-h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
-@keyframes letter { from { opacity: 0; translate: 0 .3em; } }
-.fate.swap { animation: swap .6s; }
-@keyframes swap { from { opacity: 0; scale: .92; } }
-#boom { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: circle(0% at 50% 50%); }
-#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-#dying { width: 70vmin; height: 70vmin; }
-.word { position: relative; }
+/* pictures */
+.stage{position:relative;align-self:center;width:min(34vh,90vw);height:min(34vh,90vw)}
+.sun{position:absolute;left:50%;top:50%;border-radius:50%;object-fit:cover;transform:translate(-50%,-50%);animation:spin 120s linear infinite;box-shadow:0 0 calc(20px + var(--beat)*60px) #e8743b55}
+@keyframes spin{to{rotate:360deg}}
+.fate{width:100%;height:30vh;object-fit:contain;transition:transform .2s ease-out;-webkit-mask:radial-gradient(closest-side,#000 75%,transparent);mask:radial-gradient(closest-side,#000 75%,transparent)}
+.fate.swap{animation:swap .6s}
+@keyframes swap{from{opacity:0;scale:.92}}
+#boom{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(0% at 50% 50%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#dying{width:70vmin;height:70vmin}
+.word{position:relative;font-style:italic;text-shadow:0 2px 18px #000}
+.credit{position:absolute;bottom:10px;right:14px;font:11px var(--mono);color:var(--dim)}
 
-/* sound, navigation, credits */
-#brand, #sound { position: fixed; top: 14px; z-index: 10; color: #fff; background: #000; }
-#brand { left: 16px; } #sound { right: 16px; }
-#dots { position: fixed; right: 12px; top: 50%; z-index: 10; display: flex; flex-direction: column; gap: 10px; }
-#dots a { width: 8px; height: 8px; border-radius: 50%; background: #666; }
-#dots a.on { background: #ffb454; }
-#gate { position: fixed; inset: 0; z-index: 20; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-#gate.gone { display: none; }
-.sun { box-shadow: 0 0 calc(var(--beat, 0) * 60px) #e8743b; }
-#credits { text-align: center; padding: 120px 20px; }
+/* reading sections */
+.dive{max-width:700px;margin:0 auto;padding:120px 24px;display:flex;flex-direction:column}
+.dive h3{font-size:clamp(1.8rem,4vw,2.5rem);font-style:italic;margin-bottom:28px}
+.stats{margin-bottom:30px}
+.stat{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:18px;align-items:baseline;padding:12px 0;border-top:1px solid var(--rule)}
+.stat b{font:500 1.15rem var(--mono);color:var(--hot)}
+.picks{display:flex;flex-wrap:wrap;gap:4px 22px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.picks button{color:var(--dim);font-style:italic;font-size:1.15rem}
+.picks button:hover{color:var(--ink)}
+.picks button.on{color:var(--ink);text-decoration:underline wavy var(--hot) 1.5px;text-underline-offset:8px}
+.answer{min-height:5.5em;padding:18px 0;font-size:1.25rem}
+details{border-top:1px solid var(--rule);padding:14px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-family:var(--mono);color:var(--hot)}
+details[open] summary::after{content:'\2212'}
+details p{margin-top:10px;color:#c9c3b7}
+
+/* page furniture */
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--hot);z-index:9}
+#brand,#sound{position:fixed;top:14px;z-index:10;font:12px var(--mono);color:var(--ink);text-shadow:0 1px 4px #000;text-decoration:underline;text-underline-offset:4px}
+#brand{left:16px}#sound{right:16px}
+#dots{position:fixed;right:12px;top:50%;translate:0 -50%;z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#dots a{width:10px;height:1px;background:var(--dim);transition:width .25s}
+#dots a.on{width:22px;background:var(--hot)}
+#gate{position:fixed;inset:0;z-index:20;background:#07060a;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;padding:8vw;transition:opacity .8s,visibility .8s}
+#gate.gone{opacity:0;visibility:hidden}
+#gate h2{font-size:min(7rem,11.5vw);white-space:nowrap;font-style:italic}
+#gate #enter{font-size:1.5rem;border:1px solid var(--ink);padding:10px 22px}
+#gate #enter:hover{background:var(--ink);color:#07060a}
+#gate #quiet{color:var(--dim);font:12px var(--mono);text-decoration:underline}
+#credits{min-height:100vh;max-width:700px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:40px 24px}
+#credits h2{font-style:italic}
+#credits button{text-decoration:underline;text-underline-offset:4px}
+#credits small{color:var(--dim);font:12px/1.7 var(--mono)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#flash{display:none}}
+
+/* ---- space look ---- */
+:root{--serif:'Syne',system-ui,sans-serif;--mono:'Space Mono',ui-monospace,monospace;--title:'Instrument Serif',Georgia,serif;--sy:0px}
+html{background:#04030a}
+body{background:none;font-size:17px}
+/* real star field (Hubble infrared view) drifting behind the page */
+body::before{content:'';position:fixed;inset:-20% 0;z-index:-1;opacity:.28;background:url('https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000842/GSFC_20171208_Archive_e000842~large.jpg') center/cover;translate:0 var(--sy)}
+h1,h2,h3,.word,#gate h2{font-family:var(--title);font-weight:400;letter-spacing:0}
+.stat b{font-size:1.25rem}
+.picks button{font-family:var(--mono);font-style:normal;font-size:.85rem}
+#hud{position:fixed;left:16px;bottom:14px;z-index:10;font:11px/1.6 var(--mono);color:var(--dim);text-shadow:0 1px 4px #000;pointer-events:none}
+#hud b{display:block;color:var(--hot);font-weight:400}
+.action{font:13px var(--mono);border:1px solid var(--ink);padding:10px 18px;user-select:none;touch-action:none;background:linear-gradient(var(--hot),var(--hot)) left/var(--fill,0%) 100% no-repeat}
+.presets{display:flex;gap:18px;font:12px var(--mono)}
+.presets button{text-decoration:underline;text-underline-offset:4px}
+#lens{position:fixed;z-index:15;width:220px;height:220px;border:1px solid var(--ink);border-radius:50%;pointer-events:none;background-repeat:no-repeat;background-color:#000;display:none}
+.fate{cursor:crosshair}
+@media (max-width:700px){#hud{display:none}}
+
+/* stories, guesses, calculator */
+.extra{max-width:700px;margin:0 auto;padding:0 24px 100px;display:flex;flex-direction:column;gap:22px}
+.extra h4{font:400 1.9rem var(--title);font-style:italic}
+.extra .story{border-left:1px solid var(--hot);padding-left:18px}
+.guess{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0}
+.guess p{margin-bottom:10px}
+.guess button{font:13px var(--mono);border:1px solid var(--rule);padding:8px 14px;margin:0 8px 8px 0}
+.guess button.right{border-color:var(--hot);background:var(--hot);color:#04030a}
+.guess button.wrong{text-decoration:line-through;opacity:.5}
+.guess output{display:block;color:#c9c3b7}
+.calc input{width:6em;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--ink);text-align:center}
+.calc ul{list-style:none;padding:12px 0 0;font:14px/2 var(--mono)}
 </style>
 </head>
 <body>
 <div id="progress"></div>
+<div id="hud" aria-hidden="true"><b id="hudName"></b><span id="hudDepth"></span></div>
+<div id="lens"></div>
 <a id="brand" href="#credits">by Ved Tripathi</a>
 <button id="sound">Play music</button>
 <audio id="music" loop></audio>
@@ -67,6 +149,7 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
       <h1>Death of a Star</h1>
       <p>Every star you see in the night sky will eventually die.</p>
       <p class="slot">Stars are born inside huge, cold clouds of gas and dust. Gravity pulls a dense clump together, and as it shrinks its core heats up. Once the core is hot enough to fuse hydrogen into helium, a star switches on.</p>
+      <button class="action" id="ignite">Hold to ignite the star</button>
       <p>Scroll &darr;</p>
     </div>
     <span class="credit">Images: ESA/Hubble, NASA</span>
@@ -103,7 +186,7 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
       <div class="panel">
         <input type="range" id="life" min="0" max="100" value="0" aria-label="Life stage">
         <strong id="lifeMsg"></strong>
-        <div style="font-size:13px">Left: today's Sun, to scale. Sun photo resized and tinted; sizes are approximate.</div>
+        <div style="font-size:13px">(The one on the left is our Sun)</div>
       </div>
     </div>
   </div>
@@ -116,11 +199,13 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
       <h2>Three possible endings</h2>
       <p class="slot">Mass decides how a star dies. Smaller stars puff off their outer layers and leave a white dwarf. Heavy stars collapse and explode, leaving a neutron star. Some of the heaviest leave a black hole.</p>
       <img class="fate" id="fateImg" alt="">
+      <div class="presets"><button data-mass="1">Our Sun</button><button data-mass="12">12 Suns</button><button data-mass="30">30 Suns</button><span>Hover the picture to zoom</span></div>
       <div class="panel">
         <label>Starting mass: <strong id="massVal"></strong> &times; Sun
           <input type="range" id="mass" min="0.5" max="40" step="0.5" value="1"></label>
         <h3 id="fateName"></h3>
         <div id="fateNote" style="font-size:14px"></div>
+        <div id="fateStats" style="font-size:14px;color:#ffb454"></div>
       </div>
     </div>
   </div>
@@ -149,7 +234,7 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
   <h2>Made by Ved Tripathi</h2>
   <p><a href="https://vednt.com" target="_blank" rel="noopener">vednt.com</a></p>
   <button id="again">Watch another star die &uarr;</button>
-  <small>Images: NASA, ESA/Hubble, Event Horizon Telescope Collaboration.<br>
+  <small>Images: NASA, ESA/Hubble, NASA/CXC/SAO, Event Horizon Telescope Collaboration.<br>
   Music: "Interstellar" by leberch.</small>
 </footer>
 
@@ -158,8 +243,8 @@ h1 span { display: inline-block; white-space: pre; animation: letter .9s both; }
 const IDS = {
   pillars: 'https://cdn.esahubble.org/archives/images/screen/heic1501a.jpg',
   sun:     'https://commons.wikimedia.org/wiki/Special:FilePath/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg?width=1280',
-  dwarf:   'PIA18164',
-  neutron: 'PIA03606',
+  dwarf:   'https://cdn.esahubble.org/archives/images/screen/heic0516a.jpg',
+  neutron: 'https://chandra.harvard.edu/photo/2008/crab/crab.jpg',
   hole:    'https://cdn.eso.org/images/screen/eso1907a.jpg',
   casa:    'PIA03519'
 };
@@ -196,7 +281,7 @@ function updateBalance() {
 }
 
 // Life stages: [slider position, diameter compared to today's Sun, name]
-const STAGES = [[0, 1, 'Main sequence'], [35, 3, 'Subgiant'], [70, 100, 'Red giant'], [100, 200, 'Late red giant']];
+const STAGES = [[0, 1, 'Main sequence'], [10, 1.5, 'Subgiant'], [40, 10, 'Red giant'], [75, 100, 'Red giant'], [100, 200, 'Late red giant']];
 function updateLife() {
   const v = +$('life').value;
   let i = 0;
@@ -222,16 +307,21 @@ function updateMass() {
   let key, name, note;
   if (m < 8) {
     key = 'dwarf'; name = 'White dwarf';
-    note = 'Picture: Helix Nebula, gas shed by a dying Sun-like star.';
+    note = 'Picture: Sirius B, a real white dwarf. It is the tiny dot at the lower left. The glare is Sirius A, its companion. Hover to zoom in.';
   } else if (m < 20) {
     key = 'neutron'; name = 'Neutron star';
-    note = 'Picture: Crab Nebula, which has a neutron star at its center.';
+    note = 'Picture: X-ray view of the Crab pulsar. The white dot near the middle is the neutron star, whipping the gas around it into rings and jets.';
   } else {
     key = 'hole'; name = 'Black hole';
     note = 'Picture: the black hole in galaxy M87, far bigger than one made by a single star.';
   }
   const img = $('fateImg');
   if (img.dataset.key !== key) { img.dataset.key = key; img.alt = name; setImage(img, key); }
+  // Rule of thumb: lifetime is about 10 billion years x mass^-2.5
+  const years = 1e10 * m ** -2.5 + 3e6;
+  const life = years >= 1e9 ? (years / 1e9).toFixed(1) + ' billion' : Math.round(years / 1e6) + ' million';
+  $('fateStats').textContent = `Rough main-sequence lifetime: ${life} years` +
+    (years > 13.8e9 ? ' (longer than the universe has existed)' : '');
   $('fateName').textContent = name;
   $('fateNote').textContent = note;
 }
@@ -335,6 +425,81 @@ button.onclick = () => {
 $('enter').onclick = () => { $('gate').classList.add('gone'); play(); };
 $('quiet').onclick = () => $('gate').classList.add('gone');
 
+// Deep dives. Edit the words here.
+const DIVES = {
+  birth: {
+    title: 'Inside a stellar nursery',
+    stats: [['~6,500', 'light-years to the Pillars of Creation'], ['10-20 K', 'typical temperature of the cold gas, barely above absolute zero'], ['~10 million K', 'core temperature needed to fuse hydrogen'], ['~50 million', 'years for a Sun-like star to finish forming']],
+    more: [['What is a nebula made of?', 'Mostly hydrogen and helium, plus a little dust: tiny grains rich in carbon and silicon. The dust blocks light, which is why parts of a nursery look like dark towers.'],
+      ['What starts the collapse?', 'A clump has to be heavy and cold enough for gravity to beat its own gas pressure. Shock waves from nearby supernovae or collisions between clouds can give it a push.'],
+      ['Protostars', 'Before fusion starts, the young object glows from the heat of being squeezed. A spinning disk forms around it, and planets can grow inside that disk.'],
+      ['Failed stars', 'Below about 0.08 Suns, the core never gets hot enough for steady hydrogen fusion. The result is a brown dwarf.']]
+  },
+  balance: {
+    title: 'The engine inside the Sun',
+    stats: [['15 million °C', 'at the center'], ['~5,500 °C', 'at the surface'], ['600 million t', 'of hydrogen fused every second'], ['4 million t', 'of mass turned into energy every second'], ['~8 minutes', 'for sunlight to reach Earth'], ['109', 'Earths would fit across the Sun']],
+    more: [['How does fusion make energy?', 'Four hydrogen nuclei end up as one helium nucleus, which weighs about 0.7% less. The missing mass becomes energy, following E = mc².'],
+      ['The built-in thermostat', 'If fusion speeds up, the core expands and cools, slowing fusion down. If it slows, the core is squeezed and heats up. That keeps the star steady.'],
+      ['Old light', 'Energy made in the core bounces around inside the Sun for many thousands of years before it escapes from the surface.']]
+  },
+  giant: {
+    title: 'Life as a giant',
+    stats: [['~100 million K', 'needed to fuse helium into carbon'], ['200x+', 'how much wider the Sun may get'], ['Hundreds', "of Suns across: Betelgeuse's width"], ['~5 billion', "years until the Sun's core runs out of hydrogen"]],
+    more: [['Why does it grow if fuel is running out?', 'The helium core shrinks and heats up, so hydrogen in a shell around it fuses faster. That extra energy pushes the outer layers far out.'],
+      ['Why red?', 'The surface spreads over a huge area and cools. Cooler stars glow redder, hotter stars bluer.'],
+      ['What happens to Earth?', 'The oceans will boil away long before the red giant stage, as the Sun slowly brightens. Whether Earth itself is swallowed is still uncertain.']]
+  },
+  endings: {
+    title: 'Meet the leftovers',
+    picks: { 'White dwarf': 'Roughly the size of Earth with around the mass of a star. A teaspoon would weigh several tonnes. It makes no new fusion energy and cools for billions of years. Above about 1.4 Suns it cannot hold itself up.',
+      'Neutron star': 'About 20 km across, the size of a city, but heavier than the Sun. A teaspoon would weigh billions of tonnes. Some spin hundreds of times a second and sweep beams past us: pulsars.',
+      'Black hole': 'Gravity so strong that not even light escapes from inside the event horizon. That boundary has a radius of about 3 km for each Sun of mass, if the hole is not spinning.',
+      'Sirius B': 'A white dwarf orbiting Sirius, the brightest star in the night sky.',
+      'Crab pulsar': 'The core left by a supernova recorded in 1054. It spins about 30 times a second.',
+      'Sagittarius A*': 'The black hole at the center of our galaxy, about 4 million Suns. It did not come from just one star.' }
+  },
+  collapse: {
+    title: 'The last day of a giant star',
+    picks: { 'Hydrogen': 'For a star of about 25 Suns: fusing hydrogen into helium lasts around 7 million years.',
+      'Helium': 'Helium turns into carbon and oxygen for several hundred thousand years.',
+      'Carbon': 'Carbon fusion lasts only hundreds of years.',
+      'Neon': 'Neon burns for about a year.',
+      'Oxygen': 'Oxygen burns for a matter of months.',
+      'Silicon': 'Silicon turns into iron-group elements in about a day.',
+      'Iron': 'Fusing iron releases no energy. The core loses its support and collapses in less than a second.' },
+    more: [['Where does the explosion energy go?', 'About 99% of it leaves as neutrinos, particles that barely interact with anything. The light we see is a tiny share.'],
+      ['Could a supernova hurt us?', 'It would have to be very close, within some tens of light-years. No star that near is expected to explode.']]
+  },
+  stardust: {
+    title: 'Where did your atoms come from?',
+    picks: { 'Hydrogen': 'Almost all of it dates from the Big Bang. It is in every water molecule in you.',
+      'Helium': 'Mostly from the Big Bang, with more made inside stars since.',
+      'Carbon': 'Made by helium fusion, much of it spread by dying low and medium mass stars.',
+      'Nitrogen': 'Largely from medium mass stars shedding their outer layers. It is in your DNA.',
+      'Oxygen': 'Mostly from massive stars that exploded.',
+      'Calcium': 'Forged in massive stars and supernovae. It is in your bones.',
+      'Iron': 'From exploding white dwarfs and massive stars. It carries oxygen in your blood.',
+      'Gold': 'Made when neutron-rich matter is flung out, for example when two neutron stars collide, as seen in 2017. Other sources are still being studied.' }
+  }
+};
+
+for (const [id, dive] of Object.entries(DIVES)) {
+  const box = document.createElement('div');
+  box.className = 'dive';
+  box.innerHTML = `<h3>${dive.title}</h3>` +
+    (dive.stats ? `<div class="stats">${dive.stats.map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('')}</div>` : '') +
+    (dive.picks ? `<div class="picks">${Object.keys(dive.picks).map(k => `<button>${k}</button>`).join('')}</div><p class="answer"></p>` : '') +
+    (dive.more || []).map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+  $(id).after(box);
+  const buttons = [...box.querySelectorAll('.picks button')];
+  buttons.forEach(b => b.onclick = () => {
+    buttons.forEach(x => x.classList.toggle('on', x === b));
+    box.querySelector('.answer').textContent = dive.picks[b.textContent];
+  });
+  if (buttons.length) buttons[0].click();
+}
+onScroll(); collapse();
+
 // Side dots that show where you are
 const parts = [...document.querySelectorAll('.scene')];
 parts.forEach(sec => {
@@ -359,6 +524,154 @@ addEventListener('pointermove', e => {
 });
 
 $('again').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+// Hold to ignite: squeeze the gas until fusion starts
+let heat = 0, holding = false;
+function paintStar() {
+  const t = Math.max(progressOf($('birth')), heat);
+  $('newStar').style.opacity = t;
+  $('newStar').style.transform = `translate(-50%,-50%) scale(${0.1 + t * 1.6})`;
+}
+function ignite() {
+  heat = Math.max(0, Math.min(1, heat + (holding ? 0.012 : -0.008)));
+  if (heat === 1) holding = false;
+  $('ignite').style.setProperty('--fill', heat * 100 + '%');
+  $('ignite').textContent = heat === 1 ? 'Fusion! A star is born' :
+    heat > 0 ? `Core: ${(heat * 10).toFixed(1)} million K` : 'Hold to ignite the star';
+  paintStar();
+  if (holding || (heat > 0 && heat < 1)) requestAnimationFrame(ignite);
+}
+function hold(on) {
+  if (holding === on) return;
+  if (on && heat === 1) heat = 0;
+  holding = on;
+  requestAnimationFrame(ignite);
+}
+$('ignite').onpointerdown = () => hold(true);
+addEventListener('pointerup', () => hold(false));
+addEventListener('pointercancel', () => hold(false));
+$('ignite').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') hold(true); };
+$('ignite').onkeyup = () => hold(false);
+addEventListener('scroll', paintStar, { passive: true });
+
+// Corner readout and drifting stars
+const CHAPTERS = { birth: 'A star is born', balance: 'The balancing act', giant: 'Red giant', endings: 'Three endings', collapse: 'Collapse', stardust: 'Stardust' };
+function readout() {
+  const current = [...document.querySelectorAll('.scene')]
+    .filter(sec => sec.getBoundingClientRect().top <= innerHeight / 2).pop();
+  const done = scrollY / (document.documentElement.scrollHeight - innerHeight);
+  $('hudName').textContent = current ? CHAPTERS[current.id] : '';
+  $('hudDepth').textContent = `journey ${Math.round(done * 100)}%`;
+  document.documentElement.style.setProperty('--sy', `${(0.5 - done) * innerHeight * 0.3}px`);
+}
+addEventListener('scroll', readout, { passive: true });
+readout();
+
+// Jump the mass slider to a famous size
+document.querySelectorAll('[data-mass]').forEach(b => b.onclick = () => {
+  $('mass').value = b.dataset.mass;
+  updateMass();
+});
+
+// Telescope lens over the ending picture
+const lens = $('lens');
+$('fateImg').onpointermove = e => {
+  const img = e.target, box = img.getBoundingClientRect();
+  if (!img.naturalWidth) return;
+  const fit = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+  const w = img.naturalWidth * fit, h = img.naturalHeight * fit, zoom = 3;
+  const x = e.clientX - (box.left + (box.width - w) / 2);
+  const y = e.clientY - (box.top + (box.height - h) / 2);
+  Object.assign(lens.style, {
+    display: 'block', left: e.clientX - 110 + 'px', top: e.clientY - 240 + 'px',
+    backgroundImage: `url("${img.src}")`,
+    backgroundSize: `${w * zoom}px ${h * zoom}px`,
+    backgroundPosition: `${110 - x * zoom}px ${110 - y * zoom}px`
+  });
+};
+$('fateImg').onpointerleave = () => lens.style.display = 'none';
+addEventListener('scroll', () => lens.style.display = 'none', { passive: true });
+
+// Stories and guessing games. Edit the words here.
+const EXTRAS = {
+  birth: {
+    guess: ['You look up at a star. What are you really seeing?', ['The star right now', 'Light that left it in the past', 'A reflection of our Sun'], 1,
+      'Light takes time to travel. Sunlight is about 8 minutes old, and light from many stars you can see left them centuries ago. You are looking back in time.'],
+    stories: [['The woman who found out what stars are made of', 'In 1925 a young astronomer named Cecilia Payne worked out from starlight that stars are mostly hydrogen and helium. Leading scientists doubted it, and she was persuaded to call the result doubtful in her own thesis. She was right.'],
+      ['Stars are born in litters', 'A single cloud can make hundreds or thousands of stars. Our Sun probably had siblings. Over billions of years they drifted apart, and they are now scattered around the galaxy.']]
+  },
+  balance: {
+    guess: ['How many solar neutrinos pass through your thumbnail every second?', ['About 60', 'About 60 thousand', 'About 60 billion'], 2,
+      'Around 60 billion, day and night. At night they come up through the whole Earth first. Almost none of them touch anything.'],
+    stories: [['A star that is always about to explode', 'The Sun is a fusion bomb held in by its own weight. It does not blow apart because gravity is exactly strong enough, and it does not collapse because the furnace keeps burning. Every ending on this page starts when that deal breaks.']]
+  },
+  giant: {
+    picksTitle: 'The future of our Sun',
+    timeline: { 'Today': 'A steady middle-aged star, about 4.6 billion years old.',
+      '+1 billion years': 'The Sun is about 10% brighter. Earth is likely too hot to keep its oceans.',
+      '+5 billion years': 'Hydrogen in the core runs out. The Sun starts to swell.',
+      '+7.5 billion years': 'A vast red giant, wide enough to reach about where Earth orbits now.',
+      '+8 billion years': 'The outer layers are gone. An Earth-sized white dwarf remains, cooling in the dark.' },
+    stories: [['The night Betelgeuse faded', 'In late 2019 the red giant on Orion\'s shoulder grew so dim that people could see the change by eye. Some wondered if it was about to explode. The main culprit turned out to be a cloud of dust the star had thrown out. It will still go supernova, probably within the next 100,000 years.']]
+  },
+  endings: {
+    guess: ['If the Sun suddenly became a black hole of the same mass, what would Earth do?', ['Get sucked in', 'Keep orbiting', 'Fly off into space'], 1,
+      'Earth would keep orbiting, because the pull at this distance depends on mass, and the mass has not changed. It would just get very dark and very cold.'],
+    stories: [['Little Green Men', 'In 1967 a student named Jocelyn Bell Burnell spotted a signal ticking every 1.3 seconds. It was so regular that the team half-jokingly labelled it LGM, for Little Green Men. It was the first pulsar: a spinning neutron star.'],
+      ['The invisible companion', 'In 1844 Friedrich Bessel noticed Sirius wobbling and said something unseen was tugging it. In 1862 Alvan Graham Clark saw it: the faint dot in the white dwarf picture above.'],
+      ['Spaghettification', 'Fall feet-first into a small black hole and your feet are pulled much harder than your head. You would be stretched long and thin. Scientists really do use this word.']]
+  },
+  collapse: {
+    guess: ['In 1987 a nearby supernova was detected. What reached Earth first?', ['The light', 'The sound', 'Neutrinos'], 2,
+      'Neutrinos arrived a few hours before the light was seen. They leave the collapsing core almost at once, while the blast takes hours to break through the surface.'],
+    stories: [['The guest star of 1054', 'Chinese astronomers recorded a new star so bright it could be seen in daylight for about three weeks. Then it faded. Point a telescope at that spot today and you find the Crab Nebula, still expanding.']]
+  },
+  stardust: {
+    stories: [['The last stars', 'Small red dwarfs burn so slowly that they can last trillions of years. Long after the Sun is a cold ember, they will still be glowing. No red dwarf that has ever formed has had time to die.']]
+  }
+};
+
+for (const [id, extra] of Object.entries(EXTRAS)) {
+  const box = document.createElement('div');
+  box.className = 'extra';
+  box.innerHTML =
+    (extra.guess ? `<div class="guess"><p>${extra.guess[0]}</p>${extra.guess[1].map(a => `<button>${a}</button>`).join('')}<output></output></div>` : '') +
+    (extra.timeline ? `<h4>${extra.picksTitle}</h4><div class="picks">${Object.keys(extra.timeline).map(k => `<button>${k}</button>`).join('')}</div><p class="answer"></p>` : '') +
+    extra.stories.map(([t, text]) => `<h4>${t}</h4><p class="story">${text}</p>`).join('');
+  $(id).nextElementSibling.after(box);   // goes after that chapter's facts
+
+  if (extra.guess) {
+    const [, , correct, why] = extra.guess;
+    const answers = [...box.querySelectorAll('.guess button')];
+    answers.forEach((b, i) => b.onclick = () => {
+      answers[correct].classList.add('right');
+      if (i !== correct) b.classList.add('wrong');
+      box.querySelector('output').textContent = (i === correct ? 'Yes. ' : 'Not quite. ') + why;
+    });
+  }
+  const times = [...box.querySelectorAll('.picks button')];
+  times.forEach(b => b.onclick = () => {
+    times.forEach(x => x.classList.toggle('on', x === b));
+    box.querySelector('.answer').textContent = extra.timeline[b.textContent];
+  });
+  if (times.length) times[0].click();
+}
+
+// How much of you was made where (rough shares of body mass)
+const calc = document.createElement('div');
+calc.className = 'extra calc';
+calc.innerHTML = `<h4>Weigh your stardust</h4>
+  <label>I weigh about <input type="number" id="kg" min="1" max="300" value="60"> kg</label><ul id="atoms"></ul>`;
+$('credits').before(calc);
+function weigh() {
+  const kg = Math.max(0, +$('kg').value || 0);
+  $('atoms').innerHTML = [['Oxygen', .65, 'mostly exploded massive stars'], ['Carbon', .185, 'much of it from dying smaller stars'],
+    ['Hydrogen', .095, 'the Big Bang'], ['Nitrogen', .032, 'largely dying medium stars'], ['Calcium', .015, 'massive stars and supernovae']]
+    .map(([name, share, from]) => `<li>${(kg * share).toFixed(1)} kg of ${name.toLowerCase()}: ${from}</li>`).join('');
+}
+$('kg').oninput = weigh;
+weigh();
+onScroll(); readout();
 </script>
 </body>
 </html>
